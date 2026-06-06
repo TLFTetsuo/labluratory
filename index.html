@@ -660,12 +660,41 @@
         ];
 
         let userAnswers = new Array(questions.length).fill(null);
+        let randomizedQuestions = [];
+
+        // Shuffle array function
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Shuffle questions and their answers
+        function shuffleQuestions() {
+            randomizedQuestions = [...questions].sort(() => Math.random() - 0.5).map(q => {
+                // Shuffle the options and track correct answer position
+                const optionIndices = [0, 1, 2, 3];
+                const shuffledIndices = shuffleArray(optionIndices);
+                const shuffledOptions = shuffledIndices.map(i => q.options[i]);
+                const newCorrectIndex = shuffledIndices.indexOf(q.correct);
+                
+                return {
+                    q: q.q,
+                    options: shuffledOptions,
+                    correct: newCorrectIndex
+                };
+            });
+            userAnswers = new Array(randomizedQuestions.length).fill(null);
+        }
 
         function renderQuestions() {
             const container = document.getElementById('questionsContainer');
             container.innerHTML = '';
             
-            questions.forEach((q, index) => {
+            randomizedQuestions.forEach((q, index) => {
                 const div = document.createElement('div');
                 div.className = 'question-container';
                 
@@ -679,7 +708,7 @@
                 `).join('');
                 
                 div.innerHTML = `
-                    <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                    <div class="question-number">Question ${index + 1} of ${randomizedQuestions.length}</div>
                     <div class="question-text">${q.q}</div>
                     <div class="options">${optionsHTML}</div>
                 `;
@@ -690,7 +719,7 @@
 
         function updateProgress() {
             const answered = userAnswers.filter(ans => ans !== null).length;
-            const progress = (answered / questions.length) * 100;
+            const progress = (answered / randomizedQuestions.length) * 100;
             document.getElementById('progressFill').style.width = progress + '%';
         }
 
@@ -706,7 +735,7 @@
             let correctCount = 0;
             const reviewHTML = [];
             
-            questions.forEach((q, index) => {
+            randomizedQuestions.forEach((q, index) => {
                 const isCorrect = userAnswers[index] === q.correct;
                 if (isCorrect) correctCount++;
                 
@@ -726,7 +755,7 @@
                 `);
             });
             
-            const percentage = Math.round((correctCount / questions.length) * 100);
+            const percentage = Math.round((correctCount / randomizedQuestions.length) * 100);
             let feedback = '';
             
             if (percentage === 100) {
@@ -750,7 +779,7 @@
         }
 
         function resetQuiz() {
-            userAnswers = new Array(questions.length).fill(null);
+            shuffleQuestions();
             document.getElementById('quizForm').style.display = 'block';
             document.getElementById('resultSection').classList.remove('show');
             document.getElementById('progressFill').style.width = '0%';
@@ -759,6 +788,7 @@
         }
 
         document.getElementById('quizForm').addEventListener('submit', submitQuiz);
+        shuffleQuestions();
         renderQuestions();
     </script>
 </body>
