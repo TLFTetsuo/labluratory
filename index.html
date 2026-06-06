@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratory R1 Test Your Blur</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .question-container {
+            margin-bottom: 40px;
+        }
+        
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .question-text {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option-wrapper {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-wrapper:hover {
+            border-color: #667eea;
+            background: #f5f5ff;
+        }
+        
+        .option-wrapper input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-right: 15px;
+            accent-color: #667eea;
+        }
+        
+        .option-wrapper label {
+            flex: 1;
+            cursor: pointer;
+            color: #555;
+        }
+        
+        .option-wrapper input[type="radio"]:checked + label {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-width: 200px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .reset-btn {
+            background: #f0f0f0;
+            color: #333;
+            min-width: 150px;
+        }
+        
+        .reset-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .result-section {
+            display: none;
+            text-align: center;
+            margin-top: 40px;
+            padding: 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+        }
+        
+        .result-section.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .score-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .score-label {
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 30px;
+        }
+        
+        .score-feedback {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .answer-review {
+            text-align: left;
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .answer-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .answer-item:last-child {
+            border-bottom: none;
+        }
+        
+        .answer-item.correct {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        .answer-item.incorrect {
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        .answer-question {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+        
+        .answer-detail {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .answer-correct {
+            color: #2e7d32;
+            font-weight: 500;
+        }
+        
+        .answer-incorrect {
+            color: #c62828;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Laboratory R1 Test Your Blur</h1>
+        <p class="subtitle">Ionising Radiation Knowledge Assessment - 70 Questions</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <form id="quizForm">
+            <div id="questionsContainer"></div>
+            
+            <div class="button-group">
+                <button type="submit" class="submit-btn" id="submitBtn">Submit Quiz</button>
+                <button type="button" class="reset-btn" onclick="resetQuiz()">Reset</button>
+            </div>
+        </form>
+        
+        <div class="result-section" id="resultSection">
+            <div class="score-label">Your Score</div>
+            <div class="score-display" id="scoreDisplay">0/70</div>
+            <div class="score-feedback" id="scoreFeedback"></div>
+            <div class="answer-review" id="answerReview"></div>
+            <div class="button-group">
+                <button type="button" class="reset-btn" onclick="resetQuiz()">Retake Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Questions from document (60)
+            {
+                q: "In what year did Wilhelm Roentgen discover x-rays?",
+                options: ["1895", "1900", "1890", "1905"],
+                correct: 0
+            },
+            {
+                q: "Radiation with wavelength shorter than 100 nm is classified as:",
+                options: ["Non-ionising radiation", "Ionising radiation", "Electromagnetic radiation", "Nuclear radiation"],
+                correct: 1
+            },
+            {
+                q: "Which of the following is an example of non-ionising radiation?",
+                options: ["X-rays", "Gamma rays", "Microwaves", "Alpha particles"],
+                correct: 2
+            },
+            {
+                q: "Ionisation occurs when an electron receives sufficient energy to:",
+                options: ["Jump to an outer shell", "Escape from the nucleus", "Merge with the nucleus", "Emit radiation"],
+                correct: 1
+            },
+            {
+                q: "Alpha particles can be stopped by:",
+                options: ["Lead shielding", "A sheet of paper", "1 cm of plastic", "Concrete"],
+                correct: 1
+            },
+            {
+                q: "Which radiation requires lead shielding?",
+                options: ["Alpha particles", "Beta particles", "Gamma rays", "Neither"],
+                correct: 2
+            },
+            {
+                q: "The unit of activity of a radionuclide is:",
+                options: ["Sievert (Sv)", "Becquerel (Bq)", "Curie (Ci)", "Rem"],
+                correct: 1
+            },
+            {
+                q: "One Becquerel (Bq) is defined as:",
+                options: ["One disintegration per minute", "One disintegration per second", "One disintegration per hour", "One thousand disintegrations per second"],
+                correct: 1
+            },
+            {
+                q: "The half-life formula is:",
+                options: ["T½ = 0.693/λ", "T½ = λ/0.693", "T½ = 0.693 × λ", "T½ = λ × 2"],
+                correct: 0
+            },
+            {
+                q: "After 2 half-lives, the activity is reduced to:",
+                options: ["1/2 of initial value", "1/3 of initial value", "1/4 of initial value", "1/8 of initial value"],
+                correct: 2
+            },
+            {
+                q: "1 Curie (Ci) equals:",
+                options: ["3.7 × 10⁹ Bq", "3.7 × 10¹⁰ Bq", "3.7 × 10¹¹ Bq", "3.7 × 10⁸ Bq"],
+                correct: 1
+            },
+            {
+                q: "The radiation weighting factor accounts for:",
+                options: ["Distance from source", "Shielding effectiveness", "The ability of radiation to cause damage", "Exposure time"],
+                correct: 2
+            },
+            {
+                q: "Equivalent Dose is calculated as:",
+                options: ["Absorbed Dose ÷ Weighting Factor", "Absorbed Dose × Weighting Factor", "Absorbed Dose + Weighting Factor", "Weighting Factor ÷ Absorbed Dose"],
+                correct: 1
+            },
+            {
+                q: "The unit for equivalent dose in human exposure is:",
+                options: ["Becquerel", "Sievert", "Rem", "Gray"],
+                correct: 1
+            },
+            {
+                q: "1 Sievert equals:",
+                options: ["1 rem", "10 rem", "100 rem", "1000 rem"],
+                correct: 2
+            },
+            {
+                q: "Effective dose refers to:",
+                options: ["Dose to a single organ", "Tissue-weighted sum of equivalent doses in specified tissues", "Total absorbed dose", "Maximum dose received"],
+                correct: 1
+            },
+            {
+                q: "According to the document, somatic effects are:",
+                options: ["Effects in offspring only", "Damage appearing in the irradiated person", "Effects of background radiation", "Medical radiation effects"],
+                correct: 1
+            },
+            {
+                q: "Acute radiation effects occur when:",
+                options: ["Low dose over long time", "High dose within short time", "Constant low dose", "Intermittent exposure"],
+                correct: 1
+            },
+            {
+                q: "Non-stochastic effects are also called:",
+                options: ["Random effects", "Deterministic effects", "Genetic effects", "Chronic effects"],
+                correct: 1
+            },
+            {
+                q: "At 1 Sv dose, the primary symptom is:",
+                options: ["No obvious injury", "Mild nausea", "Radiation sickness", "Death"],
+                correct: 2
+            },
+            {
+                q: "The dose at which there is a 50% chance of dying is:",
+                options: ["Between 1-2 Sv", "Between 2-3 Sv", "Between 4-6 Sv", "Above 10 Sv"],
+                correct: 2
+            },
+            {
+                q: "Chronic effects of radiation typically manifest as:",
+                options: ["Immediate symptoms", "Acute sickness", "Various forms of cancer after many years", "Skin burns"],
+                correct: 2
+            },
+            {
+                q: "Stochastic effects have:",
+                options: ["A known threshold", "No threshold value", "A minimum dose requirement", "A maximum dose limit"],
+                correct: 1
+            },
+            {
+                q: "Genetic effects of radiation result from damage to:",
+                options: ["Somatic cells", "Nerve cells", "Reproductive cells", "Blood cells"],
+                correct: 2
+            },
+            {
+                q: "Mutated genes in offspring are typically expressed as:",
+                options: ["Always visible", "Recessive traits", "Dominant traits", "Never expressed"],
+                correct: 1
+            },
+            {
+                q: "The occupational dose limit for workers (according to RP(IR)R 2023) is:",
+                options: ["10 mSv/year", "20 mSv/year averaged over 5 years", "50 mSv/year", "5 mSv/year"],
+                correct: 1
+            },
+            {
+                q: "For occupational workers, the maximum dose in any single year is:",
+                options: ["20 mSv", "30 mSv", "50 mSv", "100 mSv"],
+                correct: 2
+            },
+            {
+                q: "The dose limit for members of the public is:",
+                options: ["1 mSv/year", "5 mSv/year", "10 mSv/year", "20 mSv/year"],
+                correct: 0
+            },
+            {
+                q: "The ALARA principle stands for:",
+                options: ["All Low Activity Radiation Apparatus", "As Low As Reasonably Achievable", "Activity Level Alarms for Radiation Areas", "Approved Limits And Radiation Assessment"],
+                correct: 1
+            },
+            {
+                q: "Average medical radiation exposure per year is approximately:",
+                options: ["50 mSv", "100 mSv", "500 mSv", "1000 mSv"],
+                correct: 2
+            },
+            {
+                q: "Distance is an effective radiation protection measure because dose is:",
+                options: ["Directly proportional to distance", "Independent of distance", "Inversely proportional to distance squared", "Constant regardless of distance"],
+                correct: 2
+            },
+            {
+                q: "If distance from a radiation source is doubled, the dose rate becomes:",
+                options: ["Half", "Double", "One quarter", "Unchanged"],
+                correct: 2
+            },
+            {
+                q: "For low-energy x-rays, the best shielding material is:",
+                options: ["Concrete", "Lead", "Plastic", "Paper"],
+                correct: 1
+            },
+            {
+                q: "For medium to high energy x-rays, the best shielding is:",
+                options: ["Lead", "Concrete", "Plastic", "Paper"],
+                correct: 1
+            },
+            {
+                q: "The three basic principles for controlling external radiation exposure are:",
+                options: ["Distance, Time, Shielding", "Speed, Distance, Protection", "Time, Activity, Monitoring", "Shielding, Labeling, Evacuation"],
+                correct: 0
+            },
+            {
+                q: "Unsealed radioactive sources can enter the body through:",
+                options: ["Inhalation only", "Ingestion only", "Inhalation, ingestion, or through skin cuts", "Contact with skin only"],
+                correct: 2
+            },
+            {
+                q: "Which radionuclide is selectively taken up by the thyroid?",
+                options: ["Sr-90", "Co-60", "I-131", "Ra-226"],
+                correct: 2
+            },
+            {
+                q: "All radioisotope laboratories must be equipped with:",
+                options: ["Lead walls", "Fume cupboards and washing facilities", "Concrete bunkers", "Constant monitoring"],
+                correct: 1
+            },
+            {
+                q: "In a radioisotope laboratory, individuals are prohibited from:",
+                options: ["Wearing protective clothing", "Using fume cupboards", "Eating, drinking, or smoking", "Washing their hands"],
+                correct: 2
+            },
+            {
+                q: "Portable radiation monitors typically include:",
+                options: ["Photographic plates", "Geiger counters and scintillation counters", "Only dosimeters", "X-ray machines"],
+                correct: 1
+            },
+            {
+                q: "A Thermoluminescent Dosimeter (TLD) badge measures:",
+                options: ["Real-time dose rate", "Cumulative radiation dose over time", "Only gamma radiation", "Air contamination"],
+                correct: 1
+            },
+            {
+                q: "A Quartz Fibre Electroscope (QFE) dosimeter provides:",
+                options: ["Historical dose record", "Immediate dose reading", "Only beta detection", "Long-term monitoring"],
+                correct: 1
+            },
+            {
+                q: "For transport of radioactive materials, the Transport Index (TI) is defined as:",
+                options: ["Total activity in Bq", "Maximum radiation level at 1 m from surface", "Package weight in kg", "Dose received during transport"],
+                correct: 1
+            },
+            {
+                q: "Category I-WHITE packages have a TI of:",
+                options: ["More than 10", "0 (including TI < 0.05)", "1 to 10", "More than 50"],
+                correct: 1
+            },
+            {
+                q: "The minimum distance between groups of Category II-YELLOW packages should be:",
+                options: ["2 meters", "4 meters", "6 meters", "10 meters"],
+                correct: 2
+            },
+            {
+                q: "A radiation accident in non-medical application occurs when an individual receives an effective dose equal to or exceeding:",
+                options: ["The full dose limit", "One-fifth of the appropriate dose limit", "Half the dose limit", "Twice the dose limit"],
+                correct: 1
+            },
+            {
+                q: "When a radiation accident occurs, the first action should be:",
+                options: ["Report to authorities", "Evacuate all individuals", "Measure radiation levels", "Provide medical treatment"],
+                correct: 1
+            },
+            {
+                q: "The Director-General must be informed of a radiation accident within:",
+                options: ["1 hour orally, 24 hours written", "12 hours orally, 5 days written", "24 hours orally, 48 hours written", "7 days in writing only"],
+                correct: 2
+            },
+            {
+                q: "The Radiation Protection Act was first implemented in Singapore in:",
+                options: ["1973", "1974", "1970", "1980"],
+                correct: 0
+            },
+            {
+                q: "RPNSG stands for:",
+                options: ["Radiation Protection National Science Group", "Radiation Protection and Nuclear Science Group", "Radiation Planning and Nuclear Safety Group", "Radiation Protection Non-Scientific Group"],
+                correct: 1
+            },
+            {
+                q: "The IR2 licence allows:",
+                options: ["Import of radioactive materials", "Manufacture of apparatus", "Keep, possess, or use radioactive materials (not for sale)", "Export of materials"],
+                correct: 2
+            },
+            {
+                q: "An R1 registration is required for:",
+                options: ["All employees", "Only managers", "Individuals handling radioactive substances or operating irradiating apparatus", "Visitors only"],
+                correct: 2
+            },
+            {
+                q: "The minimum age for radiation work is:",
+                options: ["16 years", "18 years", "21 years", "No minimum"],
+                correct: 1
+            },
+            {
+                q: "Sealed radioactive sources must be tested for leakage:",
+                options: ["Monthly", "Every 6 months", "Once every 12 months", "Only when damaged"],
+                correct: 2
+            },
+            {
+                q: "Survey meters must be calibrated:",
+                options: ["Daily", "Weekly", "At least once every 12 months", "Only after use"],
+                correct: 2
+            },
+            {
+                q: "When a sealed source is no longer useful, it should be:",
+                options: ["Incinerated", "Buried", "Returned to supplier", "Disposed as waste"],
+                correct: 2
+            },
+            {
+                q: "The average background radiation dose per year is approximately:",
+                options: ["0.1 mSv", "1-2 mSv", "10 mSv", "100 mSv"],
+                correct: 1
+            },
+            {
+                q: "The human body naturally contains radioactive isotopes including:",
+                options: ["Only K-40", "C-14, H-3, and K-40", "Only C-14", "No natural isotopes"],
+                correct: 1
+            },
+            {
+                q: "A person on a transatlantic flight receives approximately:",
+                options: ["5 mSv of cosmic radiation", "50 mSv of cosmic radiation", "500 mSv of cosmic radiation", "5000 mSv of cosmic radiation"],
+                correct: 1
+            },
+            {
+                q: "At sea level, the cosmic radiation dose equivalent rate is:",
+                options: ["0.03 mSv per hour", "0.3 mSv per hour", "3 mSv per hour", "30 mSv per hour"],
+                correct: 0
+            },
+            {
+                q: "At 12,000 m altitude, cosmic radiation dose rate is approximately:",
+                options: ["0.5 mSv per hour", "5 mSv per hour", "50 mSv per hour", "100 mSv per hour"],
+                correct: 1
+            },
+            {
+                q: "Free radicals produced by ionisation are:",
+                options: ["Beneficial to cells", "Chemically inert", "Chemically highly reactive", "Always repaired by the body"],
+                correct: 2
+            },
+            {
+                q: "The Radiation Protection (Ionising Radiation) Regulations 2023 are based on:",
+                options: ["1990 ICRP recommendations", "2007 ICRP recommendations", "1974 initial standards", "1996 IAEA standards only"],
+                correct: 1
+            },
+            // Singapore Specific General Knowledge Questions (10)
+            {
+                q: "In Singapore, which authority administers the Radiation Protection Act?",
+                options: ["Health Sciences Authority", "National Environment Agency (NEA)", "Ministry of Health", "National Water Agency"],
+                correct: 1
+            },
+            {
+                q: "Singapore's Radiation Protection Act was transferred from HSA to NEA in:",
+                options: ["2000", "2005", "2007", "2010"],
+                correct: 2
+            },
+            {
+                q: "Which regulation controls the transport of radioactive materials in Singapore?",
+                options: ["RP(IR)R 2023", "Radiation Protection (Transport of Radioactive Materials) Regulations", "Environmental Protection Act", "Hazardous Materials Act"],
+                correct: 1
+            },
+            {
+                q: "Singapore's transport regulations for radioactive materials are based on:",
+                options: ["National standards only", "IAEA regulations", "US regulations", "UK standards"],
+                correct: 1
+            },
+            {
+                q: "The latest version of Singapore's ionising radiation regulations was implemented in:",
+                options: ["2020", "2021", "2023", "2024"],
+                correct: 2
+            },
+            {
+                q: "Licence applications for radiation work in Singapore can be made through:",
+                options: ["Email only", "Physical office only", "GoBusiness Portal", "Telephone application"],
+                correct: 2
+            },
+            {
+                q: "A female radiation worker who is pregnant must have her working conditions adapted to protect:",
+                options: ["Only the mother", "The embryo, foetus, or breastfed infant", "Only the workplace", "No changes needed"],
+                correct: 1
+            },
+            {
+                q: "In Singapore, radioactive materials disposal is:",
+                options: ["Allowed with permission", "Only for expired materials", "Not allowed; materials must be returned to supplier", "Allowed in designated landfills"],
+                correct: 2
+            },
+            {
+                q: "Singapore's radiation protection standards are aligned with international standards from:",
+                options: ["NIST", "WHO", "ICRP and IAEA", "UN only"],
+                correct: 2
+            },
+            {
+                q: "A Qualified Person (QP) designated by IR1/IR2 licensees in Singapore is responsible for:",
+                options: ["Marketing radiation services", "Establishing and implementing radiation protection measures", "Training employees only", "Administrative duties only"],
+                correct: 1
+            }
+        ];
+
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-container';
+                
+                let optionsHTML = q.options.map((option, optIndex) => `
+                    <div class="option-wrapper">
+                        <input type="radio" id="q${index}_opt${optIndex}" name="question${index}" value="${optIndex}" 
+                            onchange="userAnswers[${index}] = ${optIndex}; updateProgress();"
+                            ${userAnswers[index] === optIndex ? 'checked' : ''}>
+                        <label for="q${index}_opt${optIndex}">${option}</label>
+                    </div>
+                `).join('');
+                
+                div.innerHTML = `
+                    <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                    <div class="question-text">${q.q}</div>
+                    <div class="options">${optionsHTML}</div>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        function updateProgress() {
+            const answered = userAnswers.filter(ans => ans !== null).length;
+            const progress = (answered / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function submitQuiz(e) {
+            e.preventDefault();
+            
+            // Check if all questions answered
+            if (userAnswers.includes(null)) {
+                alert('Please answer all questions before submitting.');
+                return;
+            }
+            
+            let correctCount = 0;
+            const reviewHTML = [];
+            
+            questions.forEach((q, index) => {
+                const isCorrect = userAnswers[index] === q.correct;
+                if (isCorrect) correctCount++;
+                
+                const itemClass = isCorrect ? 'correct' : 'incorrect';
+                const statusText = isCorrect ? '✓ Correct' : '✗ Incorrect';
+                const statusClass = isCorrect ? 'answer-correct' : 'answer-incorrect';
+                
+                reviewHTML.push(`
+                    <div class="answer-item ${itemClass}">
+                        <div class="answer-question">Q${index + 1}: ${q.q}</div>
+                        <div class="answer-detail">
+                            Your answer: <strong>${q.options[userAnswers[index]]}</strong>
+                        </div>
+                        ${!isCorrect ? `<div class="answer-detail">Correct answer: <strong>${q.options[q.correct]}</strong></div>` : ''}
+                        <div class="answer-detail"><span class="${statusClass}">${statusText}</span></div>
+                    </div>
+                `);
+            });
+            
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            let feedback = '';
+            
+            if (percentage === 100) {
+                feedback = '🎉 Perfect score! Excellent knowledge of radiation safety!';
+            } else if (percentage >= 85) {
+                feedback = '🌟 Excellent performance! You have strong understanding.';
+            } else if (percentage >= 70) {
+                feedback = '👍 Good job! You have solid knowledge of the material.';
+            } else if (percentage >= 50) {
+                feedback = '📚 Fair attempt. Review the material and try again.';
+            } else {
+                feedback = '💡 Consider reviewing the course material before retaking the quiz.';
+            }
+            
+            document.getElementById('scoreDisplay').textContent = `${correctCount}/70`;
+            document.getElementById('scoreFeedback').textContent = `${percentage}% - ${feedback}`;
+            document.getElementById('answerReview').innerHTML = reviewHTML.join('');
+            
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('resultSection').classList.add('show');
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(questions.length).fill(null);
+            document.getElementById('quizForm').style.display = 'block';
+            document.getElementById('resultSection').classList.remove('show');
+            document.getElementById('progressFill').style.width = '0%';
+            renderQuestions();
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('quizForm').addEventListener('submit', submitQuiz);
+        renderQuestions();
+    </script>
+</body>
+</html>
