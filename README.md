@@ -4,10 +4,12 @@ An interactive web-based questionnaire for testing knowledge of ionising radiati
 
 ## Features
 
-- **70 Multiple-Choice Questions** covering:
-  - 60 questions based on ionising radiation fundamentals (types, biological effects, dose limits, protection measures)
-  - 10 Singapore-specific radiation legislation and licensing questions
+- **150 Multiple-Choice Questions** covering:
+  - 100 questions on ionising radiation fundamentals from course notes (types, activity, dose, biological effects, monitoring, transport, accidents, regulations)
+  - 20 additional general radiation theory questions (advanced physics concepts, interactions, therapeutic applications)
+  - 30 Singapore-specific radiation legislation, licensing, protection standards, and regulatory compliance (IR1-IR5, R1 registration, RPNSG, regulations 2023, medical examinations, QP requirements)
 - **Interactive Quiz Interface** with real-time progress tracking
+- **Random Question Selection** - 70 questions are randomly selected from the pool of 150 for each quiz attempt
 - **Instant Scoring** with detailed answer review
 - **Responsive Design** works on desktop and mobile devices
 - **No Backend Required** - fully client-side (works offline)
